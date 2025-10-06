@@ -1,0 +1,17 @@
+*.md
+*.csv
+*.pyc
+*.pyo
+*.pyd
+*.sh
+*.ipynb
+*.json
+*.ipynb
+*.zip
+*.png
+__pycache__
+.pytest_cache
+.idea
+.venv
+.env
+data
