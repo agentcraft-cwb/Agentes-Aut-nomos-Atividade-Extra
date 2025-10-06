@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chatbot</title>
+</head>
+<body>
+
+<body class="bg-gray-100 p-4 flex justify-center min-h-screen">
+
+<div class="container">
+    <div class="w-full bg-white shadow-2xl rounded-2xl p-6 b-4 md:p-10 border-t-8 border-indigo-600">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">EDA Agent - Atividade curso i2a2 - Agentes Inteligentes</h1>
+        <p class="text-gray-600 mb-6">Upload your csv file and wait a couple of minutes for a complete analysis of your data. Once you have the initial report, just interact with the chat bot to get more charts, to get you questions answered or to add more information or insights to the report.</p>
+    </div>
+    <div class="dropbox">
+        <div class="w-full bg-white shadow-2xl rounded-2xl p-6 b-4 md:p-10 border-t-8 border-indigo-600">
+            <div class="file_input_zone">
+                
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">File Drop Zone</h1>
+                <p class="text-gray-600 mb-6">Drop a file (e.g., a text file) into the area below to process it.</p>
+
+                <!-- The Drag and Drop Zone -->
+                <div id="drop-zone" 
+                        class="border-4 border-dashed border-gray-300 rounded-xl p-12 transition-all duration-200 
+                            flex flex-col items-center justify-center text-center cursor-pointer 
+                            hover:border-indigo-400 hover:bg-indigo-50"
+                        ondragover="handleDragOver(event)"
+                        ondragleave="handleDragLeave(event)"
+                        ondrop="handleDrop(event)">
+
+                    <!-- Icon (using SVG for portability and styling) -->
+                    <svg class="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v8"></path>
+                    </svg>
+                    <p class="text-lg font-semibold text-gray-600">Drag & Drop Your File Here</p>
+                    <p class="text-sm text-gray-500 mt-1">or click to browse (File content will be displayed below)</p>
+                    <input type="file" id="file-input" class="hidden" onchange="handleFileSelect(event)">
+                </div>
+
+                <!-- Hidden input trigger for click interaction -->
+                <button id="browse-btn" onclick="document.getElementById('file-input').click()"
+                        class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 
+                                rounded-lg transition duration-150 shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+                    Browse Files
+                </button>
+            </div>
+            <!-- Results Display Area -->
+            <div id="results" class="mt-8 p-4 bg-gray-50 rounded-lg border border-gray-200 hidden">
+                <h2 class="text-xl font-bold text-gray-700 mb-3">File Information:</h2>
+                <p id="file-name" class="text-gray-800 font-medium"></p>
+                <div class="mt-4">
+                    <h3 class="font-semibold text-gray-700">Content Snippet & Status:</h3>
+                    <pre id="file-content" class="mt-2 p-3 bg-white border border-gray-300 rounded-lg text-sm whitespace-pre-wrap break-words overflow-auto h-40"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="report">
+        <div class="w-full bg-white shadow-2xl rounded-2xl p-6 md:p-10 border-t-8 border-indigo-600">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Main Report window</h1>
+            <p class="text-gray-600 mb-6">Consolidated report - 
+                <a href="{{ url_for('download_file') }}" role="button" style="padding: 10px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 5px;">
+                    Download Document
+                </a>
+            </p>
+            <div class="report__area">
+                
+            </div>        
+        </div>
+    </div>
+
+    <div class="charts">
+        <div class="w-full bg-white shadow-2xl rounded-2xl p-6 md:p-10 border-t-8 border-indigo-600">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Charts explorer window</h1>
+            <p class="text-gray-600 mb-6">Explore charts</p>
+            <div class="gallery" id="gallery"></div>
+            <div class="modal" id="modal">
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+                <div class="modal-content">
+                    <img id="modal-img" src="" alt="">
+                    <div class="modal-description" id="modal-description"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="state">
+        <div class="w-full bg-white shadow-2xl rounded-2xl p-6 md:p-10 border-t-8 border-indigo-600">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">State explorer</h1>
+            <p class="text-gray-600 mb-6">Explore agent state content</p>
+            <div class="state__area">
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="chatbox">
+        <div class="chatbox__support">
+            <div class="chatbox__header">
+                <div class="chatbox__image--header">
+                    <img src="https://storage.googleapis.com/meu-jukebox-instances/agente/chat-bot-static.png" alt="image">
+                </div>
+                <div class="chatbox__content--header">
+                    <h4 class="chatbox__heading--header">Hi, I am your assistant</h4>
+                    <p class="chatbox__description--header">Upload a csv file and I'll make you a full report.</p>
+                    <p id="notifications" class="mt-1 p-1 bg-gray-300 border border-gray-300 rounded-lg text-xs whitespace-pre-wrap break-words overflow-auto h-7 font-mono">action status</p>
+                </div>
+            </div>
+            <div class="chatbox__messages">
+                <div></div>
+            </div>
+            <div class="chatbox__footer">
+                <input type="text" placeholder="Write a message...">
+                <button class="chatbox__send--footer send__button">Send</button>
+            </div>
+        </div>
+        <div class="chatbox__button">
+            <button><img id="chat-icon" src="https://storage.googleapis.com/meu-jukebox-instances/agente/chat-bot.gif"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+    $SCRIPT_ROOT = "https://i2a2agent-459577242298.southamerica-east1.run.app";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script> 
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
